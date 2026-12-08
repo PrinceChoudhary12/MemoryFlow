@@ -1,5 +1,7 @@
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { passwordRequirements } from '../lib/authConfig';
+import { PublicLinks } from './PublicPage';
 import { useAuth } from '../context/AuthContext';
 import {
   ArrowRight,
@@ -19,7 +21,7 @@ type AuthMode = 'login' | 'signup';
 
 export function AuthPage() {
   const { theme, setTheme, themeNames } = useTheme();
-  const { signIn, signUp, resetPassword } = useAuth();
+  const { signIn, signUp, resetPassword, configured, callbackFailed } = useAuth();
 
   const [submitting, setSubmitting] = useState(false);
   const [mode, setMode] = useState<AuthMode>('login');
@@ -29,7 +31,6 @@ export function AuthPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const [remember, setRemember] = useState(false);
   const [terms, setTerms] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
@@ -43,24 +44,8 @@ export function AuthPage() {
 
   const [touched, setTouched] = useState(false);
 
-  // Password strength validation
-  const strength = useMemo(() => {
-    const checks = {
-      length: password.length >= 8,
-      upper: /[A-Z]/.test(password),
-      lower: /[a-z]/.test(password),
-      number: /[0-9]/.test(password),
-      symbol: /[^A-Za-z0-9]/.test(password),
-    };
-
-    const score = Object.values(checks).filter(Boolean).length;
-
-    return {
-      checks,
-      score,
-      label: ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'][score],
-    };
-  }, [password]);
+  const checks = passwordRequirements(password);
+  const score = Object.values(checks).filter(Boolean).length;
 
   // Switch between login and signup
   function switchMode(nextMode: AuthMode) {
@@ -77,7 +62,7 @@ export function AuthPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submitting) return;
+    if (submitting || !configured) return;
 
     setTouched(true);
     setMessage('');
@@ -96,7 +81,7 @@ export function AuthPage() {
 
     if (!password) {
       nextErrors.password = 'Please enter your password.';
-    } else if (mode === 'signup' && strength.score < 5) {
+    } else if (mode === 'signup' && score < 5) {
       nextErrors.password =
         'Please meet all five password requirements.';
     }
@@ -141,7 +126,7 @@ export function AuthPage() {
 
         setMessage(
           result.needsEmailConfirmation
-            ? 'Account created successfully! Please check your Gmail inbox and confirm your email address. After confirmation, log in using your email and password.'
+            ? 'Account created successfully! Check your email for a confirmation link, then sign in.'
             : 'Account created successfully! You can now log in using your email and password.',
         );
 
@@ -161,15 +146,8 @@ export function AuthPage() {
         // AuthContext updates the session.
         // App.tsx should automatically display the dashboard.
       }
-    } catch (error) {
-      console.error('Authentication error:', error);
-
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : 'Something went wrong. Please try again.',
-      );
-
+    } catch {
+      setMessage('Unable to complete your request. Please try again.');
       setMessageType('error');
     } finally {
       setSubmitting(false);
@@ -178,7 +156,7 @@ export function AuthPage() {
 
   // Handle forgot password
   async function handleForgotPassword() {
-    if (submitting) return;
+    if (submitting || !configured) return;
 
     setMessage('');
 
@@ -212,9 +190,7 @@ export function AuthPage() {
         );
         setMessageType('success');
       }
-    } catch (error) {
-      console.error('Password reset error:', error);
-
+    } catch {
       setMessage('Unable to send reset email. Please try again.');
       setMessageType('error');
     } finally {
@@ -393,6 +369,12 @@ export function AuthPage() {
             </div>
 
             {/* Authentication form */}
+            <div className="mb-4 space-y-2 text-sm text-[var(--color-text-muted)]">
+              <a className="underline" href={import.meta.env.BASE_URL}>MemoryFlow home</a>
+              <p>Supabase Auth processes your MemoryFlow credentials. Signing in keeps your session on this browser until you sign out or it expires.</p>
+              {!configured && <p role="alert">Account services are unavailable. The labs are available from the home page.</p>}
+              {callbackFailed && <p role="alert">This email link could not be used. Request a new link or sign in.</p>}
+            </div>
             <form
               onSubmit={handleSubmit}
               noValidate
@@ -413,7 +395,7 @@ export function AuthPage() {
                     />
 
                     <input
-                      id="auth-name"
+                      id="auth-name" maxLength={100}
                       className={inputClass}
                       placeholder="Your full name"
                       autoComplete="name"
@@ -454,7 +436,7 @@ export function AuthPage() {
 
                   <input
                     id="auth-email"
-                    type="email"
+                    type="email" maxLength={254}
                     inputMode="email"
                     autoComplete="email"
                     className={inputClass}
@@ -540,7 +522,7 @@ export function AuthPage() {
                 )}
               </div>
 
-              {/* Password strength */}
+              {/* Password requirements */}
               {mode === 'signup' && password.length > 0 && (
                 <div
                   className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-elevated)] p-3"
@@ -548,21 +530,21 @@ export function AuthPage() {
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[var(--color-text-muted)]">
-                      Password strength
+                      Password requirements
                     </span>
 
                     <span className="font-semibold text-[var(--color-text-main)]">
-                      {strength.label}
+                      {score} of 5
                     </span>
                   </div>
 
                   <div
                     className="mt-2 flex gap-1.5"
                     role="progressbar"
-                    aria-label="Password strength"
+                    aria-label="Password requirements"
                     aria-valuemin={0}
                     aria-valuemax={5}
-                    aria-valuenow={strength.score}
+                    aria-valuenow={score}
                   >
                     {[1, 2, 3, 4, 5].map((level) => (
                       <span
@@ -570,7 +552,7 @@ export function AuthPage() {
                         className="h-1.5 flex-1 rounded-full"
                         style={{
                           background:
-                            level <= strength.score
+                            level <= score
                               ? 'var(--color-accent-primary)'
                               : 'var(--color-border-medium)',
                         }}
@@ -580,15 +562,15 @@ export function AuthPage() {
 
                   <ul className="mt-3 grid grid-cols-2 gap-2 text-xs text-[var(--color-text-muted)]">
                     {[
-                      ['length', 'At least 8 characters'],
+                      ['length', '8 characters minimum, 72 bytes maximum'],
                       ['upper', 'Uppercase letter'],
                       ['lower', 'Lowercase letter'],
                       ['number', 'A number'],
                       ['symbol', 'A symbol'],
                     ].map(([key, label]) => {
                       const passed =
-                        strength.checks[
-                          key as keyof typeof strength.checks
+                        checks[
+                          key as keyof typeof checks
                         ];
 
                       return (
@@ -684,23 +666,10 @@ export function AuthPage() {
               {/* Login options */}
               {mode === 'login' ? (
                 <div className="flex items-center justify-between gap-3 pt-1">
-                  <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text-muted)]">
-                    <input
-                      type="checkbox"
-                      checked={remember}
-                      onChange={(event) =>
-                        setRemember(event.target.checked)
-                      }
-                      className="h-4 w-4 accent-[var(--color-accent-primary)]"
-                    />
-
-                    Remember me
-                  </label>
-
                   <button
                     type="button"
                     onClick={handleForgotPassword}
-                    disabled={submitting}
+                    disabled={submitting || !configured}
                     className="text-sm font-medium text-[var(--color-accent-primary)] hover:underline disabled:opacity-50"
                   >
                     Forgot password?
@@ -722,13 +691,9 @@ export function AuthPage() {
 
                     <span>
                       I agree to the{' '}
-                      <span className="font-semibold text-[var(--color-accent-primary)]">
-                        Terms of Service
-                      </span>{' '}
+                      <a className="font-semibold underline" href="?view=terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>{' '}
                       and{' '}
-                      <span className="font-semibold text-[var(--color-accent-primary)]">
-                        Privacy Policy
-                      </span>
+                      <a className="font-semibold underline" href="?view=privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
                       .
                     </span>
                   </label>
@@ -747,7 +712,7 @@ export function AuthPage() {
               {/* Submit button */}
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !configured}
                 className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent-primary)] px-4 text-sm font-bold text-[var(--color-accent-contrast)] shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting
@@ -794,9 +759,7 @@ export function AuthPage() {
               </button>
             </p>
 
-            <p className="mt-8 text-center text-xs text-[var(--color-text-subtle)]">
-              MemoryFlow · Dynamic Memory Management Visualizer
-            </p>
+            <div className="mt-8 text-[var(--color-text-muted)]"><PublicLinks /></div>
           </div>
         </section>
       </div>

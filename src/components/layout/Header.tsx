@@ -21,8 +21,7 @@ export type NavModule =
 interface HeaderProps {
   activeModule: NavModule;
   onSelectModule: (module: NavModule) => void;
-  onOpenProfile: () => void;
-  onSignOut: () => void;
+  onOpenProfile?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -221,7 +220,7 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Single Profile Button */}
+          {onOpenProfile ? (
           <button
             type="button"
             onClick={onOpenProfile}
@@ -232,6 +231,9 @@ export const Header: React.FC<HeaderProps> = ({
             <UserCircle className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Profile</span>
           </button>
+          ) : (
+            <a href="?view=account" className="rounded-lg px-2 py-1.5 text-xs font-medium underline">Sign in</a>
+          )}
 
           {/* Live Application Link */}
           <a
@@ -239,7 +241,7 @@ export const Header: React.FC<HeaderProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open MemoryFlow"
-            className="flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 rounded-lg border border-[var(--color-border-medium)] bg-[var(--color-bg-surface-elevated)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:border-[var(--color-accent-primary)] transition text-xs font-medium"
+            className="hidden sm:flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 rounded-lg border border-[var(--color-border-medium)] bg-[var(--color-bg-surface-elevated)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:border-[var(--color-accent-primary)] transition text-xs font-medium"
             title="Open MemoryFlow"
           >
             <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />

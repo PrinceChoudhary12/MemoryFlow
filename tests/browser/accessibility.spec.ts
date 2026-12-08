@@ -11,6 +11,7 @@ const labs = [
 
 test('visible form fields have programmatic labels in every view', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   const main = page.getByRole('main');
 
   for (const lab of labs) {
@@ -42,6 +43,7 @@ test('visible form fields have programmatic labels in every view', async ({ page
 
 test('address validation is associated with its field and announced', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   await page.getByRole('navigation', { name: 'Main Navigation' })
     .getByRole('button', { name: /^Paging Lab/ }).click();
 
@@ -56,6 +58,7 @@ test('address validation is associated with its field and announced', async ({ p
 
 test('validation feedback is associated with segmentation, replacement, and allocation fields', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   const navigation = page.getByRole('navigation', { name: 'Main Navigation' });
 
   await navigation.getByRole('button', { name: /^Segmentation/ }).click();
@@ -82,6 +85,7 @@ test('validation feedback is associated with segmentation, replacement, and allo
 
 test('simulation stepping announces state changes across all five labs', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   const cases = [
     { navigation: 'Paging Lab', message: 'Paging step 1:' },
     { navigation: 'Segmentation', message: 'Segmentation step 1:' },
@@ -101,6 +105,7 @@ test('simulation stepping announces state changes across all five labs', async (
 
 test('mode, speed, and preset controls expose selected state', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   const navigation = page.getByRole('navigation', { name: 'Main Navigation' });
 
   await navigation.getByRole('button', { name: /^Paging Lab/ }).click();
@@ -126,6 +131,7 @@ test('mode, speed, and preset controls expose selected state', async ({ page }) 
 
 test('keyboard focus is visible and the theme popover restores focus on Escape', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   await page.keyboard.press('Tab');
   const firstHeaderButton = page.locator('header').getByRole('button').first();
   await expect(firstHeaderButton).toBeFocused();
@@ -147,6 +153,7 @@ test('keyboard focus is visible and the theme popover restores focus on Escape',
 
 test('theme text and action colors meet WCAG AA contrast', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   const themeButton = page.getByRole('button', { name: 'Switch visual theme' });
 
   for (const theme of ['Midnight', 'Light Paper', 'Graphite', 'Aurora']) {
@@ -170,8 +177,11 @@ test('theme text and action colors meet WCAG AA contrast', async ({ page }) => {
         statusAccent: read('--color-status-accent'),
       };
       const luminance = (hex: string) => {
-        const channels = hex.match(/[0-9a-f]{2}/gi)?.map((channel) => parseInt(channel, 16) / 255);
-        if (!channels || channels.length !== 3) throw new Error(`Invalid theme color: ${hex}`);
+        if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) {
+          throw new Error(`Invalid theme color: ${hex}`);
+        }
+        const expanded = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, (digit) => digit + digit) : hex;
+        const channels = [...expanded.matchAll(/[0-9a-f]{2}/gi)].map(([channel]) => parseInt(channel, 16) / 255);
         const linear = channels.map((channel) =>
           channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
         );
@@ -231,6 +241,7 @@ test('theme text and action colors meet WCAG AA contrast', async ({ page }) => {
 
 test('print media exposes all analytics reports and grayscale outlined bars', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   await page.getByRole('navigation', { name: 'Main Navigation' })
     .getByRole('button', { name: /^Analytics/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Analytics & Benchmarks/);

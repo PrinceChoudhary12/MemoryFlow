@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('records local startup and Analytics readiness timings', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   const navigationTiming = await page.evaluate(() => {
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
     return {

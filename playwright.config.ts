@@ -14,10 +14,23 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
-  webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4175 --strictPort',
+  webServer: [{
+    command: 'node node_modules/vite/bin/vite.js build --outDir node_modules/.cache/memoryflow-e2e/configured && npm run preview -- --outDir node_modules/.cache/memoryflow-e2e/configured --host 127.0.0.1 --port 4175 --strictPort',
     url: 'http://127.0.0.1:4175',
+    env: {
+      VITE_SUPABASE_URL: 'https://memoryflowtest.supabase.co',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test-only',
+    },
     reuseExistingServer: false,
     timeout: 120_000,
-  },
+  }, {
+    command: 'node node_modules/vite/bin/vite.js build --outDir node_modules/.cache/memoryflow-e2e/unconfigured && npm run preview -- --outDir node_modules/.cache/memoryflow-e2e/unconfigured --host 127.0.0.1 --port 4176 --strictPort',
+    url: 'http://127.0.0.1:4176',
+    env: {
+      VITE_SUPABASE_URL: '',
+      VITE_SUPABASE_PUBLISHABLE_KEY: '',
+    },
+    reuseExistingServer: false,
+    timeout: 120_000,
+  }],
 });

@@ -37,6 +37,7 @@ for (const width of viewports) {
   test(`all application views fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
+    await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
 
     const navigationName =
       width >= 1024 ? 'Main Navigation' : 'Mobile Navigation';

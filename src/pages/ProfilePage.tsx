@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+import { passwordHelp } from '../lib/authConfig';
 import { useAuth } from '../context/AuthContext';
 
 export const ProfilePage: React.FC = () => {
@@ -18,6 +19,7 @@ export const ProfilePage: React.FC = () => {
     updateProfile,
     updateEmail,
     updatePassword,
+    requestPasswordCode,
     signOut,
   } = useAuth();
 
@@ -27,6 +29,8 @@ export const ProfilePage: React.FC = () => {
   const [email, setEmail] = useState(user?.email ?? '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [nonce, setNonce] = useState('');
+  const [showNonce, setShowNonce] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -35,6 +39,7 @@ export const ProfilePage: React.FC = () => {
     action: () => Promise<{ error: string | null }>,
     successMessage: string,
   ) => {
+    if (busy) return;
     setBusy(true);
     setMessage('');
     setError('');
@@ -70,6 +75,14 @@ export const ProfilePage: React.FC = () => {
     );
   };
 
+  const sendPasswordCode = () => {
+    void runAction(async () => {
+      const result = await requestPasswordCode();
+      if (!result.error) setShowNonce(true);
+      return result;
+    }, 'Check your email for a verification code.');
+  };
+
   const handlePasswordSubmit = (event: FormEvent) => {
     event.preventDefault();
 
@@ -84,12 +97,13 @@ export const ProfilePage: React.FC = () => {
     }
 
     void runAction(
-      () => updatePassword(password),
+      () => updatePassword(password, nonce.trim() || undefined),
       'Your password has been updated.',
     );
 
     setPassword('');
     setConfirmPassword('');
+    setNonce('');
   };
 
   const inputClass =
@@ -202,12 +216,14 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
+          <p id="profile-password-help" className="text-sm text-[var(--color-text-muted)]">{passwordHelp}</p>
           <div>
             <label className={labelClass} htmlFor="profile-password">
               New password
             </label>
             <input
               id="profile-password"
+              aria-describedby="profile-password-help"
               type="password"
               autoComplete="new-password"
               className={inputClass}
@@ -231,6 +247,15 @@ export const ProfilePage: React.FC = () => {
               onChange={(event) => setConfirmPassword(event.target.value)}
               required
             />
+          </div>
+
+          <div className="space-y-2">
+            <button type="button" disabled={busy} className="text-sm underline" onClick={sendPasswordCode}>Send a password verification code</button>
+            {showNonce && (
+              <label className={labelClass}>Verification code
+                <input autoComplete="one-time-code" inputMode="numeric" className={inputClass} value={nonce} onChange={(event) => setNonce(event.target.value)} />
+              </label>
+            )}
           </div>
 
           <button
@@ -269,7 +294,7 @@ export const ProfilePage: React.FC = () => {
         </p>
         <button
           type="button"
-          onClick={() => void signOut()}
+          onClick={() => void runAction(signOut, 'Signed out.')}
           disabled={busy}
           className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--color-status-danger)] px-5 py-3 text-sm font-semibold text-[var(--color-status-danger)] transition hover:bg-[var(--color-status-danger)] hover:text-white disabled:opacity-50"
         >

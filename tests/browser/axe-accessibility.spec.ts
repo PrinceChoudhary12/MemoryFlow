@@ -12,6 +12,7 @@ const labs = [
 
 test('audit all six application views for WCAG A/AA violations', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
 
   const navigation = page.getByRole('navigation', { name: 'Main Navigation' });
   const allViolations: Array<{

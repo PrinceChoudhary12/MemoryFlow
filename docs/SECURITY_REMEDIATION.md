@@ -1,0 +1,29 @@
+# Security remediation
+
+| Area | Before | Release candidate |
+| --- | --- | --- |
+| Public entry | Account required at the root | Public educational overview, About, Privacy Policy, Terms, and Support. Guest labs and analytics run without an account. |
+| Account boundary | Dashboard gated despite local simulations | Account profile remains gated. Simulation analytics live in memory and remount when the account identity changes. |
+| Email links | Recovery could reach the dashboard immediately | Fixed same-origin callbacks from the application base, a dedicated reset form, and recovery state through reload in the same tab. The app removes callback data from the URL. |
+| Credentials | Build and runtime trusted supplied values | Hosted HTTPS project validation, fixed production project, browser-only key validation, and auth fetches refuse redirects. Optional auth remains safe when configuration is absent. |
+| Session | Remember me checkbox had no effect | Persistent Supabase session, SDK refresh, and device-local logout with error feedback. |
+| Passwords | Signup, profile, and recovery lacked consistent handling | Shared requirements and UTF-8 length limits, linked validation, and support for Supabase secure password change verification codes. |
+| Browser defenses | No explicit referrer policy or CSP | Production HTML applies `no-referrer` and a CSP limiting scripts, resource origins, form submissions and objects. Inline styles support the existing charts and visualizations. |
+| Release | Unit tests and basic asset paths | Lint, algorithm and auth tests, browser regression tests, dependency audit, targeted source/history scanning, and Pages artifact inspection and hashes. |
+
+GitHub Pages HTML meta policies cannot enforce response-header-only controls such as `frame-ancestors`, HSTS, or permissions policy. HSTS was observed in the current GitHub response. Session storage in this static architecture uses Supabase’s browser SDK and cannot use server-issued HttpOnly cookies. GitHub Pages paths on the same hostname share an origin. Review the other projects published under it.
+
+Recovery retains Supabase’s implicit email flow to preserve compatibility with existing links and users opening email on another device. URL fragments are excluded from HTTP requests. Use the dashboard’s redirect allowlist, short-lived email tokens, secure password changes, secure email changes, and the CSP together. Review a future PKCE or server-managed migration against cross-device recovery and custom email templates before switching.
+
+## Supabase dashboard verification before release
+
+Dashboard access was unavailable during the local audit. Record the settings and outcomes privately. Avoid changing live templates, credentials, authentication policy, tables, or users without coordinating any production impact.
+
+1. In **Authentication → URL Configuration**, set the Site URL to `https://princechoudhary12.github.io/MemoryFlow/`. Verify the redirect allowlist contains the exact base URL and `https://princechoudhary12.github.io/MemoryFlow/?recovery=1`. Remove obsolete entries after confirming no current client depends on them. Keep test origins and broad wildcards off production. [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+2. In **Authentication → Sign In / Providers → Email**, verify email signup and **Confirm email** are enabled and secure email change requires confirmation from both addresses. Verify the project minimum and character requirements match the client’s eight-character minimum and uppercase, lowercase, digit, and symbol policy. Enable leaked-password protection where available. Enable **Secure password change** after confirming the profile code request and recovery behavior on a disposable account. [Password security](https://supabase.com/docs/guides/auth/password-security)
+3. Review **Authentication → Email Templates** for confirmation, recovery, email change and reauthentication. Confirm expected project branding and callback domains, and that the reauthentication template includes the verification token. Check SMTP delivery and disable link tracking on authentication messages if it rewrites or consumes single-use links.
+4. In **Authentication → Rate Limits**, review sign-in, signup, verification, recovery and email limits. Confirm throttling with bounded tests in a staging project. If abuse warrants CAPTCHA, integrate the challenge, its CSP origins, and token handling before enabling server-side enforcement. Turn it on together with the verified client release. [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
+5. In the database and API settings, identify exposed schemas, tables, views and functions. MemoryFlow’s application source uses Auth and does not query a database table or storage bucket. Verify RLS and least-privilege grants independently on every exposed table or view. Confirm unauthenticated and cross-account reads and writes are denied wherever rows are private. Inventory Storage buckets, require private buckets where appropriate, and review the policies on `storage.objects`. Disable unused public access after confirming ownership and dependencies. [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Storage access control](https://supabase.com/docs/guides/storage/security/access-control)
+6. In **Settings → API Keys** and GitHub **Settings → Secrets and variables → Actions**, verify the production URL and browser publishable key refer to the intended project. Keep privileged keys server-side. Verify token lifetime and refresh policy support expected account behavior.
+
+Use only synthetic data for staging and a designated test account for the live smoke test. Existing users and production data were untouched by the local changes.

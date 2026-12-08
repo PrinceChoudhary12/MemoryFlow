@@ -3,6 +3,7 @@ import { ReplacementEngine } from '../../src/core/replacement/replacementEngine'
 
 async function openLab(page: Page, label: RegExp) {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
   await page.getByRole('navigation', { name: 'Main Navigation' })
     .getByRole('button', { name: label }).click();
 }

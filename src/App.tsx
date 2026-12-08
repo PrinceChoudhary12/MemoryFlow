@@ -8,6 +8,8 @@ import { Footer } from './components/layout/Footer';
 import { Dashboard } from './pages/Dashboard';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AuthPage } from './pages/AuthPage';
+import { PublicLinks, PublicPage } from './pages/PublicPage';
+import { RecoveryPage } from './pages/RecoveryPage';
 import { ProfilePage } from './pages/ProfilePage';
 
 import { useAnalytics } from './context/AnalyticsContext';
@@ -59,25 +61,7 @@ const AppContent: React.FC = () => {
 
   const { reports, captureError } = useAnalytics();
 
-  const { user, loading, signOut } = useAuth();
-
-  // Authentication loading state
-  if (loading) {
-    return (
-      <div
-        className="flex min-h-screen items-center justify-center bg-[var(--color-bg-base)] text-[var(--color-text-muted)]"
-        role="status"
-        aria-live="polite"
-      >
-        Checking your session...
-      </div>
-    );
-  }
-
-  // Show authentication page when signed out
-  if (!user) {
-    return <AuthPage />;
-  }
+  const { user } = useAuth();
 
   // Handle module navigation
   const handleModuleSelect = (module: NavModule) => {
@@ -88,11 +72,6 @@ const AppContent: React.FC = () => {
   // Open Profile page
   const handleOpenProfile = () => {
     setShowProfile(true);
-  };
-
-  // Handle sign out
-  const handleSignOut = () => {
-    void signOut();
   };
 
   // Render selected module
@@ -158,8 +137,7 @@ const AppContent: React.FC = () => {
       <Header
         activeModule={activeModule}
         onSelectModule={handleModuleSelect}
-        onOpenProfile={handleOpenProfile}
-        onSignOut={handleSignOut}
+        onOpenProfile={user ? handleOpenProfile : undefined}
       />
 
       {/* Main Content */}
@@ -176,7 +154,7 @@ const AppContent: React.FC = () => {
             </div>
           }
         >
-          {showProfile ? (
+          {showProfile && user ? (
             <ProfilePage />
           ) : (
             renderActiveModule()
@@ -185,20 +163,44 @@ const AppContent: React.FC = () => {
       </main>
 
       {/* Application Footer */}
+      <div className="p-4"><PublicLinks /></div>
       <Footer />
     </div>
   );
 };
 
-// Root application with context providers
+function AppEntry() {
+  const [guest, setGuest] = useState(false);
+  const { user, loading, recovering, callbackFailed } = useAuth();
+  const view = new URLSearchParams(window.location.search).get('view');
+  const startGuest = () => {
+    window.history.replaceState(window.history.state, '', import.meta.env.BASE_URL);
+    setGuest(true);
+  };
+
+  if (loading) {
+    return <main className="p-8 text-[var(--color-text-main)]"><p role="status">Checking your session…</p></main>;
+  }
+  if (recovering && user) return <RecoveryPage />;
+  if (view === 'about' || view === 'privacy' || view === 'terms' || view === 'contact') {
+    return <PublicPage section={view} onGuest={startGuest} />;
+  }
+  if (callbackFailed || (!user && view === 'account')) return <AuthPage />;
+  if (!user && !guest) return <PublicPage onGuest={startGuest} />;
+
+  return (
+    <AnalyticsProvider key={user?.id ?? 'guest'}>
+      <AppContent />
+    </AnalyticsProvider>
+  );
+}
+
 export function App() {
   return (
     <ThemeProvider>
-      <AnalyticsProvider>
-        <AuthProvider>
-          <AppContent />
-        </AuthProvider>
-      </AnalyticsProvider>
+      <AuthProvider>
+        <AppEntry />
+      </AuthProvider>
     </ThemeProvider>
   );
 }

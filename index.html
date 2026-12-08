@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- production-csp -->
+    <meta name="referrer" content="no-referrer" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="MemoryFlow — Dynamic Memory Management Visualizer. Interactive OS simulator for Paging, Segmentation, Virtual Memory, and Page Replacement Algorithms." />
@@ -11,7 +13,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body class="antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <main>
+        <h1>MemoryFlow</h1>
+        <p>An independent educational simulator for operating system memory management.</p>
+        <p>Explore paging, segmentation, virtual memory, page replacement, dynamic allocation, and simulation analytics. The interactive labs require JavaScript and are available without an account.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
