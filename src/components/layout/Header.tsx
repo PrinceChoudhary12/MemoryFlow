@@ -237,7 +237,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Live Application Link */}
           <a
-            href="https://princechoudhary12.github.io/MemoryFlow/"
+            href={import.meta.env.BASE_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open MemoryFlow"

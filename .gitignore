@@ -26,3 +26,8 @@ test-results
 *.sw?
 
 .env.local
+
+# Vercel project metadata and environment files
+.vercel/
+.env
+.env.*

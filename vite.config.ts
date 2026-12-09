@@ -7,7 +7,8 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const config = readAuthConfig(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY)
   const pages = mode === 'github-pages'
-  const validAuth = config && (!pages || config.origin === pagesSupabaseOrigin)
+  const hosted = pages || process.env.MEMORYFLOW_REQUIRE_AUTH === '1'
+  const validAuth = config && (!hosted || config.origin === pagesSupabaseOrigin)
 
   if (command === 'build' && process.env.MEMORYFLOW_REQUIRE_AUTH === '1' && !validAuth) {
     throw new Error('Deployment requires a validated Supabase project URL and browser key.')

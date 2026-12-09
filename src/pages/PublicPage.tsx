@@ -40,7 +40,7 @@ export function PublicPage({ section, onGuest }: { section?: PublicSection; onGu
             <>
               <p>If you register, MemoryFlow sends your display name, email address, and account password to Supabase Auth. Supabase stores your account metadata and password hash and processes authentication, email confirmation, and password recovery.</p>
               <p>Your browser stores authentication session tokens to keep you signed in. Sign out on shared devices. The browser also stores your theme preference. Simulations and their analytics run locally in the browser, and files you export are saved to your device.</p>
-              <p>GitHub Pages hosts MemoryFlow. GitHub and Supabase receive the connection information needed to serve pages or account requests. The site loads typefaces from Google Fonts, which receives connection information when the browser requests those files. MemoryFlow sends account credentials to Supabase Auth.</p>
+              <p>MemoryFlow uses GitHub Pages and Vercel for hosting. The host serving your visit and Supabase receive the connection information needed to serve pages or account requests. The site loads typefaces from Google Fonts, which receives connection information when the browser requests those files. MemoryFlow sends account credentials to Supabase Auth.</p>
               <p>Use <a className="underline" href="?view=contact">Contact and Support</a> for account data requests. Share account details only through a private channel arranged with the maintainer.</p>
             </>
           )}
