@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Layers, ArrowLeft } from 'lucide-react';
 import { PagingEngine, DEFAULT_PAGING_CONFIG } from '../core/paging/pagingEngine';
 import { PagingControls } from '../components/paging/PagingControls';
 import { PAGING_PRESETS } from '../components/paging/pagingPresets';
@@ -8,6 +7,7 @@ import { BitSplitter } from '../components/paging/BitSplitter';
 import { PageTableView } from '../components/paging/PageTableView';
 import { FrameGrid } from '../components/paging/FrameGrid';
 import { PagingTelemetry } from '../components/paging/PagingTelemetry';
+import { LabHeading } from '../components/common/LabHeading';
 import { SimulationAnnouncement } from '../components/common/SimulationAnnouncement';
 import { calculateGeometry } from '../core/paging/addressTranslator';
 import type { PagingConfig } from '../core/paging/types';
@@ -59,6 +59,7 @@ export const PagingPage: React.FC<PagingPageProps> = ({ onBack }) => {
 
   // Handle single address translation
   const handleTranslateSingle = (inputAddress: string) => {
+    setIsPlaying(false);
     engine.translateAddress(inputAddress);
     syncWithEngine();
   };
@@ -145,48 +146,11 @@ export const PagingPage: React.FC<PagingPageProps> = ({ onBack }) => {
           : ''}
       />
       
-      {/* Top Breadcrumb & Studio Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Overview Studio</span>
-        </button>
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--color-bg-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-accent-primary)] font-semibold">
-            Milestone v0.2.0 Active
-          </span>
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            Interactive Hardware Lab
-          </span>
-        </div>
-      </div>
-
-      {/* Main Workbench Card Header */}
-      <div className="p-6 rounded-2xl glass-panel border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-[var(--color-accent-primary)]/15 shadow-lg text-[var(--color-accent-primary)]">
-              <Layers className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold text-[var(--color-text-main)]">
-                  Paging Simulator & Address Translation Lab
-                </h1>
-                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[var(--color-bg-muted)] text-[var(--color-accent-primary)] border border-[var(--color-border-medium)]">
-                  v0.2.0
-                </span>
-              </div>
-              <p className="text-xs text-[var(--color-text-muted)] mt-1">
-                Translate logical addresses (p, d) to physical hardware frames (f, d) with real-time page table lookups and fault interrupts.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <LabHeading
+        title="Paging Simulator & Address Translation Lab"
+        description="Split a logical address into a page and offset, then use the page table to find the physical frame."
+        onBack={onBack}
+      />
 
       {/* Playback Control Ribbon */}
       <PagingControls

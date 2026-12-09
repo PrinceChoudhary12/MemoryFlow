@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { ArrowLeft, Maximize2, Sparkles } from 'lucide-react';
 import {
   AllocationEngine,
   ALLOCATION_PRESETS,
@@ -10,6 +9,7 @@ import { AllocationControls } from '../components/allocation/AllocationControls'
 import { PartitionMemoryMap } from '../components/allocation/PartitionMemoryMap';
 import { AllocationComparisonBoard } from '../components/allocation/AllocationComparisonBoard';
 import { AllocationTelemetry } from '../components/allocation/AllocationTelemetry';
+import { LabHeading } from '../components/common/LabHeading';
 import { SimulationAnnouncement } from '../components/common/SimulationAnnouncement';
 import { useAnalytics } from '../context/AnalyticsContext';
 
@@ -156,47 +156,11 @@ export const AllocationPage: React.FC<AllocationPageProps> = ({ onBack }) => {
           ? `Allocation operation ${currentTriple.stepIndex + 1} of ${operations.length}: ${currentTriple.operation.type.toLowerCase()} ${currentTriple.operation.processId}. First-Fit ${currentTriple.firstFit.success ? 'succeeded' : 'failed'}, Best-Fit ${currentTriple.bestFit.success ? 'succeeded' : 'failed'}, Worst-Fit ${currentTriple.worstFit.success ? 'succeeded' : 'failed'}.`
           : ''}
       />
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl glass-panel border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] shadow-lg">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onBack}
-            className="p-2 rounded-xl bg-[var(--color-bg-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-bg-muted)] transition-colors"
-            title="Return to Studio Overview"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="w-7 h-7 rounded-lg bg-[var(--color-accent-danger)]/15 text-[var(--color-accent-danger)] flex items-center justify-center">
-                <Maximize2 className="w-4 h-4" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-text-main)]">
-                Dynamic Memory Allocation Studio
-              </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[var(--color-accent-danger)]/15 text-[var(--color-accent-danger)] border border-[var(--color-accent-danger)]/30">
-                v0.6.0 Live
-              </span>
-            </div>
-            <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-              Synchronized First-Fit, Best-Fit, and Worst-Fit partition splitting, coalescing, and fragmentation lab
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 self-end sm:self-center">
-          <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            First-Fit
-          </span>
-          <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            Best-Fit
-          </span>
-          <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20">
-            Worst-Fit
-          </span>
-        </div>
-      </div>
+      <LabHeading
+        title="Dynamic Memory Allocation Studio"
+        description="Apply the same allocation and deallocation requests to first, best, and worst fit."
+        onBack={onBack}
+      />
 
       {/* Config & Playback Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -228,18 +192,11 @@ export const AllocationPage: React.FC<AllocationPageProps> = ({ onBack }) => {
             canStepBackward={engine.canStepBackward()}
           />
 
-          <div className="mt-4 p-4 rounded-2xl glass-panel border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-elevated)] text-xs text-[var(--color-text-muted)] space-y-1.5">
-            <div className="flex items-center gap-1.5 font-semibold text-[var(--color-text-main)]">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--color-accent-danger)]" />
-              <span>Fragmentation Formulas:</span>
-            </div>
-            <p className="leading-relaxed font-mono text-[11px]">
-              • <strong>External Frag:</strong> Total Free − Largest Hole
-            </p>
-            <p className="leading-relaxed font-mono text-[11px]">
-              • <strong>Internal Frag:</strong> Σ (Allocated Size − Requested Size)
-            </p>
-          </div>
+          <section className="surface-panel mt-4 space-y-2 rounded-lg p-4 text-sm text-[var(--color-text-muted)]">
+            <h2 className="font-semibold text-[var(--color-text-main)]">Fragmentation</h2>
+            <p>External fragmentation is reported as total free space minus the largest free block.</p>
+            <p>Internal fragmentation is the sum of unused space inside allocated blocks.</p>
+          </section>
         </div>
       </div>
 

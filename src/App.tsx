@@ -5,15 +5,17 @@ import { ThemeProvider } from './context/ThemeProvider';
 import { Header, type NavModule } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 
-import { Dashboard } from './pages/Dashboard';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { AuthPage } from './pages/AuthPage';
-import { PublicLinks, PublicPage } from './pages/PublicPage';
-import { RecoveryPage } from './pages/RecoveryPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
+import { PublicPage } from './pages/PublicPage';
 
 import { useAnalytics } from './context/AnalyticsContext';
 import { AnalyticsProvider } from './context/AnalyticsContext.tsx';
+
+const Dashboard = lazy(() => import('./pages/Dashboard').then(({ Dashboard }) => ({ default: Dashboard })));
+const AuthPage = lazy(() => import('./pages/AuthPage').then(({ AuthPage }) => ({ default: AuthPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then(({ ProfilePage }) => ({ default: ProfilePage })));
+const RecoveryPage = lazy(() => import('./pages/RecoveryPage').then(({ RecoveryPage }) => ({ default: RecoveryPage })));
 
 // Lazy-loaded application modules
 const PagingPage = lazy(() =>
@@ -124,7 +126,8 @@ const AppContent: React.FC = () => {
       default:
         return (
           <Dashboard
-            onNavigate={(module) => setActiveModule(module)}
+            onNavigate={handleModuleSelect}
+            reports={reports}
           />
         );
     }
@@ -135,7 +138,7 @@ const AppContent: React.FC = () => {
 
       {/* Application Header */}
       <Header
-        activeModule={activeModule}
+        activeModule={showProfile && user ? null : activeModule}
         onSelectModule={handleModuleSelect}
         onOpenProfile={user ? handleOpenProfile : undefined}
       />
@@ -163,7 +166,6 @@ const AppContent: React.FC = () => {
       </main>
 
       {/* Application Footer */}
-      <div className="p-4"><PublicLinks /></div>
       <Footer />
     </div>
   );
@@ -199,7 +201,9 @@ export function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <AppEntry />
+        <Suspense fallback={<main className="p-8"><p role="status">Loading MemoryFlow…</p></main>}>
+          <AppEntry />
+        </Suspense>
       </AuthProvider>
     </ThemeProvider>
   );

@@ -13,14 +13,14 @@ export const VM_PRESETS = [
   },
   {
     id: 'thrashing',
-    label: 'Memory Thrashing (Full RAM)',
-    description: 'Cycles through 6 unique pages in 4 frames, causing continuous page faults.',
+    label: 'Working set exceeds RAM',
+    description: 'With the default four frames, this trace cycles through six pages and repeatedly faults.',
     stream: ['0x0000', '0x1000', '0x2000', '0x3000', '0x4000', '0x5000', '0x0000', '0x1000'],
   },
   {
     id: 'eat_impact',
-    label: 'EAT Latency Benchmark',
-    description: 'Demonstrates dramatic memory access slowdown from 100 ns into milliseconds.',
+    label: 'Effective access time',
+    description: 'Compare the modeled cost of RAM hits, page faults, and dirty writebacks.',
     stream: ['0x1000:R', '0x2000:W', '0x1040:R', '0x3000:W', '0x4000:R', '0x5000:W'],
   },
 ];

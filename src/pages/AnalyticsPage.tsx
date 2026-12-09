@@ -114,9 +114,9 @@ function ReportSummary({ snapshot }: { snapshot: AnalyticsSnapshot }) {
       </div>
       <div>
         <div className="text-[10px] uppercase tracking-wide text-[var(--color-text-subtle)]">
-          {snapshot.source.type === 'benchmark' ? 'Baseline' : 'Captured'}
+          {snapshot.source.type === 'benchmark' ? 'Source' : 'Captured'}
         </div>
-        <div className="text-sm text-[var(--color-text-main)]">{formatCreatedAt(snapshot.createdAt)}</div>
+        <div className="text-sm text-[var(--color-text-main)]">{snapshot.source.type === 'benchmark' ? 'Preset workload' : formatCreatedAt(snapshot.createdAt)}</div>
       </div>
     </div>
   );
@@ -208,7 +208,7 @@ function PrintReport({ snapshots }: { snapshots: AnalyticsSnapshot[] }) {
             <h2 className="mb-2 text-lg font-bold">{reportTitle(snapshot)}</h2>
             <p className="mb-3 text-sm">
               Report {snapshot.reportId} ·
-              {' '}{snapshot.source.type === 'benchmark' ? 'Baseline' : 'Captured'} {formatCreatedAt(snapshot.createdAt)} ·
+              {' '}{snapshot.source.type === 'benchmark' ? 'Preset workload' : `Captured ${formatCreatedAt(snapshot.createdAt)}`} ·
               {' '}              {snapshot.workload.processedCount} events processed from a workload with {snapshot.workload.configuredCount} configured entries
             </p>
             <div className="analytics-print-charts mb-3">
@@ -354,7 +354,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ reports, captureEr
           <div>
             <h1 className="text-2xl font-bold text-[var(--color-text-main)]">Analytics & Benchmarks</h1>
             <p className="text-sm text-[var(--color-text-muted)]">
-              Explore real simulation results and deterministic engine benchmarks.
+              Inspect the latest captured result from each lab or compare it with a preset benchmark.
             </p>
           </div>
         </div>
@@ -394,6 +394,12 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ reports, captureEr
       {benchmarkError && (
         <p role="alert" className="rounded-lg border border-[var(--color-accent-danger)]/40 bg-[var(--color-accent-danger)]/10 p-3 text-sm text-[var(--color-text-main)]">
           Benchmark generation failed: {benchmarkError}
+        </p>
+      )}
+
+      {currentReports.every((report) => report.workload.processedCount === 0) && (
+        <p className="text-sm text-[var(--color-text-muted)]">
+          No operations have been recorded in this session. Preset benchmarks use fixed simulator inputs.
         </p>
       )}
 

@@ -40,8 +40,8 @@ export const REPLACEMENT_PRESETS: ReplacementPreset[] = [
   },
   {
     id: 'sequential',
-    label: 'Sequential High-Pressure Thrashing (4 Frames)',
-    description: 'Monotonically ascending pages without re-access. Guaranteed 100% page fault rate for both algorithms.',
+    label: 'Sequential scan (4 frames)',
+    description: 'Every reference addresses a new page, so all accesses fault on a cold start regardless of replacement policy.',
     referenceString: [1, 2, 3, 4, 5, 6, 7, 8],
     defaultFrameCount: 4,
   },
@@ -153,6 +153,44 @@ export function computeReplacementStats(
   };
 }
 
+function validateFrameCount(count: number): void {
+  if (!Number.isInteger(count) || count < 1 || count > 10) {
+    throw new RangeError('Frame count must be an integer between 1 and 10.');
+  }
+}
+
+export function countOptimalFaults(pages: readonly number[], frameCount: number): number {
+  validateFrameCount(frameCount);
+  const frames: number[] = [];
+  let faults = 0;
+
+  for (const [step, page] of pages.entries()) {
+    if (frames.includes(page)) continue;
+    faults++;
+
+    if (frames.length < frameCount) {
+      frames.push(page);
+      continue;
+    }
+
+    let victimIndex = 0;
+    let farthestUse = -1;
+    for (const [index, resident] of frames.entries()) {
+      const nextUse = pages.indexOf(resident, step + 1);
+      if (nextUse === -1) {
+        victimIndex = index;
+        break;
+      }
+      if (nextUse > farthestUse) {
+        farthestUse = nextUse;
+        victimIndex = index;
+      }
+    }
+    frames[victimIndex] = page;
+  }
+  return faults;
+}
+
 export class ReplacementEngine {
   private referenceString: number[];
   private frameCount: number;
@@ -166,6 +204,7 @@ export class ReplacementEngine {
     initialString: number[] = REPLACEMENT_PRESETS[0].referenceString,
     initialFrameCount: number = REPLACEMENT_PRESETS[0].defaultFrameCount
   ) {
+    validateFrameCount(initialFrameCount);
     this.referenceString = [...initialString];
     this.frameCount = initialFrameCount;
     this.currentStepIndex = -1;
@@ -181,7 +220,6 @@ export class ReplacementEngine {
       fifoFrames: this.fifoFrames.map((f) => ({ ...f })),
       lruFrames: this.lruFrames.map((f) => ({ ...f })),
       history: [...this.history],
-      stats: computeReplacementStats(this.history),
     };
   }
 
@@ -302,9 +340,7 @@ export class ReplacementEngine {
   }
 
   public setFrameCount(count: number): void {
-    if (count < 1 || count > 10) {
-      throw new Error('Frame count must be between 1 and 10.');
-    }
+    validateFrameCount(count);
     this.frameCount = count;
     this.reset();
   }

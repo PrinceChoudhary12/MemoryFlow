@@ -1,96 +1,50 @@
-# MemoryFlow — Dynamic Memory Management Visualizer
+# MemoryFlow
 
-> An interactive Operating Systems Laboratory & Visualizer built for College CA2 Evaluation.
+MemoryFlow is an interactive operating systems lab created by Prince Choudhary for the Operating Systems CA2 course evaluation. Students can configure workloads, step through memory operations, and inspect the resulting tables, diagrams, and calculations. All labs and analytics are available to guests.
 
-[![React](https://img.shields.io/badge/React-19.3-61dafb?logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8.3-646cff?logo=vite&logoColor=white)](https://vite.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-4.3-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Vitest](https://img.shields.io/badge/Vitest-5.0-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev/)
-[![Playwright](https://img.shields.io/badge/Playwright-browser%20QA-2ead33?logo=playwright&logoColor=white)](https://playwright.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+| View | What it models |
+| --- | --- |
+| Dashboard | Lab entry points, memory hierarchy context, and the latest captured operations in the current session |
+| Paging | Page and offset calculation, page-to-frame mappings, and internal fragmentation |
+| Segmentation | Base and limit checks, physical ranges, and invalid accesses |
+| Virtual memory | Demand paging, residency, dirty writebacks, and modeled effective access time |
+| Page replacement | FIFO and LRU traces, Belady’s anomaly, and a full-trace Optimal fault count |
+| Dynamic allocation | First, best, and worst fit, partition splitting, deallocation, and adjacent free-block coalescing |
+| Analytics | Latest snapshots from the five labs, deterministic preset comparisons, CSV and JSON exports, and printable reports |
 
----
+The simulations are simplified models. Latency settings are inputs, and Optimal needs future references. MemoryFlow does not inspect the operating system of the device running it. Analytics snapshots stay in browser memory for the current application session. Exports let users save a copy. The four themes use CSS variables and the selected theme is stored in the browser.
 
-## 🌟 Overview
+## Local setup
 
-**MemoryFlow** is an educational operating systems software tool designed to simulate and visualize primary memory management mechanisms in modern computer systems. Instead of calculating memory offsets on paper, students and evaluators can interactively step through address translation pipelines, inspect page tables, track frame allocations, and benchmark page replacement algorithms.
+Use Node.js 22 or later within the ranges supported by Vite and npm.
 
----
-
-## 🚀 Key Modules & Curriculum Coverage
-
-| Module | Version | OS Concept & Highlights |
-| :--- | :--- | :--- |
-| **Paging Simulator** | `v0.2.0` | Logical Address Translation $(p, d) \rightarrow (f, d)$, dynamic Page Tables, internal fragmentation. |
-| **Segmentation Simulator** | `v0.3.0` | Base & Limit registers, boundary checking, and hardware memory protection traps. |
-| **Virtual Memory Lab** | `v0.4.0` | Secondary storage swap backing, demand paging, valid/invalid bits, and Page Fault interrupts. |
-| **Page Replacement Studio** | `v0.5.0` | Step-by-step benchmark of **FIFO** vs **LRU**, hit/miss counters, and Belady’s Anomaly demonstration. |
-| **Dynamic Memory Allocation**| `v0.6.0` | **First Fit**, **Best Fit**, and **Worst Fit** strategies with free hole coalescing visualization. |
-| **Analytics & Comparison** | `v0.7.0` | Session-local analytics from all five labs, reproducible engine benchmarks, compatible comparisons, Recharts charts, JSON/CSV exports, and print-ready reports. |
-| **UI/UX & Accessibility** | `v0.8.0` | Responsive layouts, labeled and validated forms, keyboard states and focus, simulation announcements, theme contrast checks, and grayscale print charts. |
-
----
-
-## 🎨 Theme Architecture
-
-MemoryFlow features 4 distinct visual themes with zero-flicker CSS variable switching and persistent local storage:
-1. **Midnight (Default)**: Deep obsidian cyber lab aesthetic with cyan/violet neon glow.
-2. **Light**: Crisp high-contrast daylight mode suited for presentations and lecture halls.
-3. **Graphite**: Industrial matte slate with amber read indicators.
-4. **Aurora**: Vibrant northern-lights inspired emerald and magenta gradients.
-
----
-
-## 🛠️ Tech Stack & Architecture
-
-- **Frontend**: React 19 + TypeScript (strict mode)
-- **Bundler**: Vite 8 with fast HMR
-- **Styling**: Tailwind CSS v4 + Custom Glassmorphism UI tokens
-- **Icons**: Lucide React
-- **Visual Analytics**: Recharts
-- **Testing**: Vitest unit tests and Playwright browser QA
-
----
-
-## 💻 Local Development Setup
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/PrinceChoudhary12/MemoryFlow.git
-cd MemoryFlow
-```
-
-### 2. Install dependencies
-```bash
-npm install
-```
-
-### 3. Start development server
-```bash
+```sh
+npm ci
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### 4. Run automated test suite
-```bash
-npm run test
-```
+Open [http://localhost:5173/](http://localhost:5173/). For optional sign-in, configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in an ignored `.env.local` file. Use the project’s browser publishable key. Guest access works when auth is unavailable.
 
-### 5. Run browser QA
-```bash
+React and TypeScript render the interface. The simulation engines live in `src/core`; the pages and components display their state. Supabase handles account operations. The labs do not send reference traces or simulation results to Supabase.
+
+## Checks
+
+```sh
+npm run lint
+npm test
 npm run test:e2e
-```
-The Playwright suite starts an isolated local Vite server and checks all seven views at 320, 390, 768, 1024, and 1440px, plus accessibility, themes, print media, and performance measurements.
-
-### 6. Build for production
-```bash
+npm audit
+node scripts/verify-security.mjs source
 npm run build
+npm run build -- --mode github-pages
+node scripts/verify-security.mjs pages
+git diff --check
 ```
 
----
+The browser suite uses local production previews and synthetic authentication. It covers keyboard use, theme contrast, viewport fit, and simulation behavior. Use the intended Supabase project and browser key when validating real hosted artifacts.
 
-## 👤 Author
-- **Student**: Prince Choudhary
-- **GitHub**: [@PrinceChoudhary12](https://github.com/PrinceChoudhary12)
-- **Course**: Operating Systems — CA2 Project Evaluation
+## Deployment and security
+
+[Vercel](https://memoryflow-sage.vercel.app/) uses the root path; [GitHub Pages](https://princechoudhary12.github.io/MemoryFlow/) uses `/MemoryFlow/`. The [release runbook](docs/PRODUCTION_VERIFICATION.md) documents build flags, callback URLs, production checks, and rollback. See [SECURITY.md](SECURITY.md) for reporting and [PROJECT_STATUS.md](PROJECT_STATUS.md) for historical milestones.
+
+[MIT license](https://opensource.org/licenses/MIT) · [Prince Choudhary](https://github.com/PrinceChoudhary12)

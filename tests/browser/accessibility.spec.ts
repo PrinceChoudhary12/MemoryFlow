@@ -273,3 +273,16 @@ test('print media exposes all analytics reports and grayscale outlined bars', as
   expect(chartStyle.filter).toBe('grayscale(1)');
   expect(chartStyle.width).not.toBe('0px');
 });
+
+test('reduced motion turns off extended workspace transitions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
+
+  const themeButton = page.getByRole('button', { name: 'Switch visual theme' });
+  await expect(themeButton).toBeVisible();
+  const durations = await themeButton.evaluate((element) =>
+    getComputedStyle(element).transitionDuration.split(',').map((value) => Number.parseFloat(value))
+  );
+  expect(Math.max(...durations)).toBeLessThanOrEqual(0.01);
+});

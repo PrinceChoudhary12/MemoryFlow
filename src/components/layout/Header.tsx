@@ -4,7 +4,6 @@ import {
   Cpu,
   Palette,
   Check,
-  ExternalLink,
   UserCircle,
 } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
@@ -18,8 +17,18 @@ export type NavModule =
   | 'allocation'
   | 'analytics';
 
+const navItems: { id: NavModule; label: string }[] = [
+  { id: 'dashboard', label: 'Studio Overview' },
+  { id: 'paging', label: 'Paging Lab' },
+  { id: 'segmentation', label: 'Segmentation' },
+  { id: 'virtual-memory', label: 'Virtual Memory' },
+  { id: 'replacement', label: 'Page Replacement' },
+  { id: 'allocation', label: 'Dynamic Allocation' },
+  { id: 'analytics', label: 'Analytics' },
+];
+
 interface HeaderProps {
-  activeModule: NavModule;
+  activeModule: NavModule | null;
   onSelectModule: (module: NavModule) => void;
   onOpenProfile?: () => void;
 }
@@ -33,16 +42,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const themeButtonRef = useRef<HTMLButtonElement>(null);
-
-  const navItems: { id: NavModule; label: string; badge?: string }[] = [
-    { id: 'dashboard', label: 'Studio Overview' },
-    { id: 'paging', label: 'Paging Lab', badge: 'Live' },
-    { id: 'segmentation', label: 'Segmentation', badge: 'Live' },
-    { id: 'virtual-memory', label: 'Virtual Memory', badge: 'Live' },
-    { id: 'replacement', label: 'Page Replacement', badge: 'Live' },
-    { id: 'allocation', label: 'Dynamic Allocation', badge: 'Live' },
-    { id: 'analytics', label: 'Analytics', badge: 'New' },
-  ];
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -71,38 +70,22 @@ export const Header: React.FC<HeaderProps> = ({
   }, [themeMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 glass-panel border-b border-[var(--color-border-subtle)] bg-[var(--glass-bg)] px-4 lg:px-8 py-3 transition-colors">
+    <header className="sticky top-0 z-50 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 lg:px-8 py-3 transition-colors">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
 
-        {/* Brand & Version Badge */}
+        {/* Workspace home */}
         <button
           type="button"
           className="flex items-center gap-2 sm:gap-3 bg-transparent p-0 text-left"
           onClick={() => onSelectModule('dashboard')}
         >
-          <span className="relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] text-white shadow-lg shadow-[var(--color-accent-glow)]">
-            <Cpu className="w-4 h-4 sm:w-5 sm:h-5 text-white animate-pulse" />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--color-accent-tertiary)] border-2 border-[var(--color-bg-base)]"></span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] text-[var(--color-accent-primary)]">
+            <Cpu aria-hidden="true" className="h-5 w-5" />
           </span>
-
-          <span className="block">
-            <span className="flex items-center gap-2">
-              <span className="font-extrabold text-base sm:text-lg tracking-tight text-[var(--color-text-main)]">
-                Memory<span className="text-[var(--color-accent-primary)]">Flow</span>
-              </span>
-
-              <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-[var(--color-bg-muted)] text-[var(--color-accent-primary)] border border-[var(--color-border-medium)]">
-                v0.9.0
-              </span>
-            </span>
-
-            <span className="hidden text-[11px] text-[var(--color-text-subtle)] sm:block">
-              Dynamic Memory Management Visualizer
-            </span>
-          </span>
+          <span className="text-base font-semibold tracking-tight">MemoryFlow</span>
         </button>
 
-        {/* Studio Navigation Pills */}
+        {/* Desktop navigation */}
         <nav
           className="hidden min-w-0 flex-1 overflow-x-auto lg:flex items-center gap-1.5 p-1 rounded-xl bg-[var(--color-bg-surface-elevated)] border border-[var(--color-border-subtle)]"
           aria-label="Main Navigation"
@@ -121,7 +104,6 @@ export const Header: React.FC<HeaderProps> = ({
                     ? {
                         backgroundColor: 'var(--color-accent-primary)',
                         color: 'var(--color-accent-contrast)',
-                        boxShadow: '0 4px 14px 0 var(--color-accent-glow)',
                       }
                     : undefined
                 }
@@ -133,17 +115,6 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <span>{item.label}</span>
 
-                {item.badge && (
-                  <span
-                    className={`text-[9px] font-mono px-1 py-0.2 rounded ${
-                      isActive
-                        ? 'bg-[var(--color-bg-base)] text-[var(--color-text-main)]'
-                        : 'bg-[var(--color-bg-base)] text-[var(--color-text-subtle)]'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
               </button>
             );
           })}
@@ -158,7 +129,7 @@ export const Header: React.FC<HeaderProps> = ({
               ref={themeButtonRef}
               type="button"
               onClick={() => setThemeMenuOpen(!themeMenuOpen)}
-              className="flex items-center gap-2 px-2 py-1.5 sm:px-2.5 rounded-lg border border-[var(--color-border-medium)] bg-[var(--color-bg-surface-elevated)] text-[var(--color-text-main)] hover:border-[var(--color-accent-primary)] transition text-xs font-medium"
+              className="flex min-h-10 min-w-10 items-center gap-2 px-2 py-1.5 sm:px-2.5 rounded-lg border border-[var(--color-border-medium)] bg-[var(--color-bg-surface-elevated)] text-[var(--color-text-main)] hover:border-[var(--color-accent-primary)] transition text-xs font-medium"
               title="Switch Visual Theme"
               aria-expanded={themeMenuOpen}
               aria-controls={themeMenuOpen ? 'theme-options' : undefined}
@@ -174,7 +145,7 @@ export const Header: React.FC<HeaderProps> = ({
                 className="absolute right-0 mt-2 w-56 rounded-xl glass-panel shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
               >
                 <div className="px-2 py-1.5 text-[10px] font-semibold text-[var(--color-text-subtle)] uppercase tracking-wider">
-                  Visual Themes
+                  Theme
                 </div>
 
                 {themeNames.map((t) => {
@@ -202,12 +173,7 @@ export const Header: React.FC<HeaderProps> = ({
                           style={{ backgroundColor: t.accentColor }}
                         />
 
-                        <div>
-                          <div className="text-xs leading-none">{t.label}</div>
-                          <div className="text-[10px] text-[var(--color-text-subtle)] mt-0.5">
-                            {t.description.split(' ')[0]} mode
-                          </div>
-                        </div>
+                        <span>{t.label}</span>
                       </div>
 
                       {isSelected && (
@@ -235,18 +201,6 @@ export const Header: React.FC<HeaderProps> = ({
             <a href="?view=account" className="rounded-lg px-2 py-1.5 text-xs font-medium underline">Sign in</a>
           )}
 
-          {/* Live Application Link */}
-          <a
-            href={import.meta.env.BASE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open MemoryFlow"
-            className="hidden sm:flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 rounded-lg border border-[var(--color-border-medium)] bg-[var(--color-bg-surface-elevated)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:border-[var(--color-accent-primary)] transition text-xs font-medium"
-            title="Open MemoryFlow"
-          >
-            <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Open MemoryFlow</span>
-          </a>
         </div>
       </div>
 
@@ -272,7 +226,7 @@ export const Header: React.FC<HeaderProps> = ({
                     }
                   : undefined
               }
-              className={`whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition ${
+              className={`min-h-10 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition ${
                 isActive
                   ? 'font-semibold shadow-sm'
                   : 'text-[var(--color-text-muted)] bg-[var(--color-bg-surface-elevated)]'

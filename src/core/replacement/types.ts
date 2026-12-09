@@ -88,7 +88,6 @@ export interface ReplacementSnapshot {
   fifoFrames: FrameSlot[];
   lruFrames: FrameSlot[];
   history: DualAlgorithmStep[];
-  stats: ReplacementStats;
 }
 
 export interface ReplacementPreset {

@@ -52,10 +52,10 @@ export const EatMetricsCard: React.FC<EatMetricsCardProps> = ({
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-[11px] text-[var(--color-text-subtle)] font-mono flex items-center gap-1.5">
             <Gauge className="w-3.5 h-3.5 text-[var(--color-accent-warning)]" />
-            Performance Degradation
+            Relative to a RAM hit
           </span>
           <span className="text-xs font-bold font-mono text-[var(--color-accent-warning)]">
-            {slowdownRatio}x Slowdown
+            {stats.totalAccesses > 0 ? `${slowdownRatio}×` : 'No accesses yet'}
           </span>
         </div>
 
@@ -64,7 +64,9 @@ export const EatMetricsCard: React.FC<EatMetricsCardProps> = ({
         </div>
         
         <p className="text-[10px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
-          At a <strong>{stats.pageFaultRate}%</strong> page fault rate, memory access drops from {formatLatency(ramTimeNs)} to {stats.eatFormatted}.
+          {stats.totalAccesses > 0
+            ? <>Modeled access time is {stats.eatFormatted} at a <strong>{stats.pageFaultRate}%</strong> fault rate. A RAM hit takes {formatLatency(ramTimeNs)}.</>
+            : <>The model begins at the configured RAM latency. Run or step through a trace to measure its effect.</>}
         </p>
       </div>
 
@@ -93,7 +95,9 @@ export const EatMetricsCard: React.FC<EatMetricsCardProps> = ({
             = {eatCalculation.eatNs.toLocaleString()} ns ({eatCalculation.eatFormatted})
           </div>
           <div className="text-[10px] text-[var(--color-text-muted)]">
-            Rounded probabilities: p ≈ {p.toFixed(3)}, q ≈ {q.toFixed(3)}. Exact counts: p = {stats.pageFaults}/{stats.totalAccesses} faults; q = {stats.dirtyWritebacks}/{stats.pageFaults} dirty writebacks
+            Rounded probabilities: p ≈ {p.toFixed(3)}, q ≈ {q.toFixed(3)}.
+            {stats.totalAccesses > 0 && <> p = {stats.pageFaults}/{stats.totalAccesses} faults{stats.pageFaults > 0 ? ';' : '.'}</>}
+            {stats.pageFaults > 0 && <> q = {stats.dirtyWritebacks}/{stats.pageFaults} dirty writebacks.</>}
           </div>
         </div>
       </div>

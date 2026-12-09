@@ -40,8 +40,6 @@
   --color-status-info: #60a5fa;
   --color-status-accent: #c084fc;
 
-  --glass-bg: rgba(14, 19, 31, 0.75);
-  --glass-border: rgba(51, 65, 85, 0.6);
 }
 
 /* 2. LIGHT (Clean Academic Paper) */
@@ -74,8 +72,6 @@
   --color-status-info: #1d4ed8;
   --color-status-accent: #6d28d9;
 
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(203, 213, 225, 0.7);
 }
 
 /* 3. GRAPHITE (Industrial Slate & Amber) */
@@ -108,8 +104,6 @@
   --color-status-info: #60a5fa;
   --color-status-accent: #c084fc;
 
-  --glass-bg: rgba(24, 25, 30, 0.8);
-  --glass-border: rgba(58, 63, 78, 0.6);
 }
 
 /* 4. AURORA (Vibrant Neon Gradient) */
@@ -142,8 +136,6 @@
   --color-status-info: #67e8f9;
   --color-status-accent: #e879f9;
 
-  --glass-bg: rgba(16, 20, 38, 0.8);
-  --glass-border: rgba(55, 70, 119, 0.7);
 }
 
 /* ==========================================================================
@@ -208,12 +200,26 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Glassmorphism card utility */
-.glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
+.glass-panel,
+.surface-panel {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.workspace-heading {
+  padding-block-end: 1rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom scrollbars */

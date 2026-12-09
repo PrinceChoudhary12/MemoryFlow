@@ -1,39 +1,13 @@
 
 import {
-  createContext,
-  useContext,
   useEffect,
   useState,
   type ReactNode,
 } from 'react';
-import type { AuthError, Session, User } from '@supabase/supabase-js';
+import type { AuthError, Session } from '@supabase/supabase-js';
 import { passwordHelp, passwordRequirements } from '../lib/authConfig';
 import { supabase } from '../lib/supabase';
-
-interface AuthResult {
-  error: string | null;
-  needsEmailConfirmation?: boolean;
-}
-
-interface AuthContextValue {
-  user: User | null;
-  session: Session | null;
-  loading: boolean;
-  configured: boolean;
-  recovering: boolean;
-  callbackFailed: boolean;
-  finishRecovery: () => void;
-  requestPasswordCode: () => Promise<AuthResult>;
-  signUp: (name: string, email: string, password: string) => Promise<AuthResult>;
-  signIn: (email: string, password: string) => Promise<AuthResult>;
-  signOut: () => Promise<AuthResult>;
-  resetPassword: (email: string) => Promise<AuthResult>;
-  updateProfile: (name: string) => Promise<AuthResult>;
-  updateEmail: (email: string) => Promise<AuthResult>;
-  updatePassword: (password: string, nonce?: string) => Promise<AuthResult>;
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+import { AuthContext, type AuthResult, type AuthContextValue } from './useAuth';
 
 const redirectUrl = new URL(import.meta.env.BASE_URL, window.location.origin).href;
 const { recoveryCallback, recoveryTokenPresent, failedCallback } = (() => {
@@ -229,14 +203,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error('useAuth must be used inside AuthProvider');
-  }
-
-  return context;
 }

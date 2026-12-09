@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const viewports = [320, 390, 768, 1024, 1440];
+const viewports = [320, 360, 390, 768, 1024, 1440];
 
 const views = [
   {

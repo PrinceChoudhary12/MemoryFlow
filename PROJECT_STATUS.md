@@ -1,4 +1,6 @@
-# MemoryFlow — Master Project Status & Tracking
+# MemoryFlow historical milestones
+
+This file records the November 28, 2026 project snapshot. See the [README](README.md) for current functionality and [release runbook](docs/PRODUCTION_VERIFICATION.md) for hosting and verification.
 
 **Repository:** [PrinceChoudhary12/MemoryFlow](https://github.com/PrinceChoudhary12/MemoryFlow)  
 **Latest Released Version:** `v0.9.0`

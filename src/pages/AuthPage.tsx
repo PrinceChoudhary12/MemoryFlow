@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react';
 import { passwordRequirements } from '../lib/authConfig';
 import { PublicLinks } from './PublicPage';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import {
   ArrowRight,
   Check,
@@ -56,6 +56,8 @@ export function AuthPage() {
     setTouched(false);
     setPassword('');
     setConfirmPassword('');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
   }
 
   // Handle login and signup
@@ -126,8 +128,8 @@ export function AuthPage() {
 
         setMessage(
           result.needsEmailConfirmation
-            ? 'Account created successfully! Check your email for a confirmation link, then sign in.'
-            : 'Account created successfully! You can now log in using your email and password.',
+            ? 'Check your email for a confirmation link, then sign in.'
+            : 'Your account is ready.',
         );
 
         setMessageType('success');
@@ -140,7 +142,7 @@ export function AuthPage() {
           return;
         }
 
-        setMessage('Signed in successfully!');
+        setMessage('Signed in.');
         setMessageType('success');
 
         // AuthContext updates the session.
@@ -205,86 +207,14 @@ export function AuthPage() {
     'mb-2 block text-sm font-medium text-[var(--color-text-main)]';
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg-base)] px-4 py-8">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] shadow-2xl lg:grid-cols-2">
-
-        {/* Left branding section */}
-        <section className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden bg-[var(--color-bg-surface-elevated)] p-10 lg:flex">
-          <div
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full opacity-20 blur-3xl"
-            style={{ background: 'var(--color-accent-primary)' }}
-          />
-
-          <div
-            className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full opacity-10 blur-3xl"
-            style={{ background: 'var(--color-accent-secondary)' }}
-          />
-
-          <div className="relative flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-accent-primary)] text-[var(--color-accent-contrast)]">
-              <Cpu size={24} />
-            </span>
-
-            <span className="text-2xl font-extrabold tracking-tight text-[var(--color-text-main)]">
-              Memory
-              <span className="text-[var(--color-accent-primary)]">
-                Flow
-              </span>
-            </span>
-          </div>
-
-          <div className="relative">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-border-medium)] bg-[var(--color-bg-base)] px-3 py-1.5 text-xs text-[var(--color-text-muted)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-accent-tertiary)]" />
-              Interactive OS Learning Studio
-            </div>
-
-            <h2 className="text-4xl font-bold leading-tight text-[var(--color-text-main)]">
-              Understand memory.
-              <span className="block text-[var(--color-accent-primary)]">
-                Visualize everything.
-              </span>
-            </h2>
-
-            <p className="mt-5 max-w-md text-base leading-7 text-[var(--color-text-muted)]">
-              Explore operating system memory management through interactive
-              simulations, visual explanations, and hands-on learning.
-            </p>
-
-            <div className="mt-9 grid grid-cols-2 gap-3">
-              {[
-                'Paging Lab',
-                'Segmentation',
-                'Virtual Memory',
-                'Page Replacement',
-                'Dynamic Allocation',
-                'Learning Analytics',
-              ].map((item) => (
-                <div
-                  key={item}
-                  className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-base)]/70 px-4 py-3 text-sm text-[var(--color-text-muted)]"
-                >
-                  <span className="mr-2 text-[var(--color-accent-primary)]">
-                    ✦
-                  </span>
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <p className="relative text-xs text-[var(--color-text-subtle)]">
-            Learn. Experiment. Master memory management.
-          </p>
-        </section>
-
-        {/* Right authentication section */}
-        <section className="flex items-center justify-center p-6 sm:p-10 lg:p-12">
-          <div className="w-full max-w-md">
+    <main className="min-h-screen bg-[var(--color-bg-base)] px-4 py-8 sm:py-12">
+      <div className="surface-panel mx-auto w-full max-w-lg rounded-xl p-5 sm:p-8">
+        <section>
+          <div>
 
             {/* Header and theme selector */}
-            <div className="mb-9 flex items-center justify-between">
-              <div className="flex items-center gap-2 lg:hidden">
+            <div className="mb-6 flex items-center justify-between">
+              <div className="flex items-center gap-2">
                 <Cpu
                   className="text-[var(--color-accent-primary)]"
                   size={25}
@@ -330,6 +260,7 @@ export function AuthPage() {
               <div className="mb-3 inline-flex rounded-xl bg-[var(--color-bg-surface-elevated)] p-1">
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => switchMode('login')}
                   aria-pressed={mode === 'login'}
                   className={`rounded-lg px-5 py-2 text-sm font-semibold transition ${
@@ -343,6 +274,7 @@ export function AuthPage() {
 
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => switchMode('signup')}
                   aria-pressed={mode === 'signup'}
                   className={`rounded-lg px-5 py-2 text-sm font-semibold transition ${
@@ -357,15 +289,10 @@ export function AuthPage() {
 
               <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text-main)]">
                 {mode === 'login'
-                  ? 'Welcome back'
+                  ? 'Sign in to MemoryFlow'
                   : 'Create your account'}
               </h1>
 
-              <p className="mt-2 text-sm leading-6 text-[var(--color-text-muted)]">
-                {mode === 'login'
-                  ? 'Continue your journey through the world of memory management.'
-                  : 'Join MemoryFlow and explore operating system concepts.'}
-              </p>
             </div>
 
             {/* Authentication form */}
@@ -713,7 +640,7 @@ export function AuthPage() {
               <button
                 type="submit"
                 disabled={submitting || !configured}
-                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent-primary)] px-4 text-sm font-bold text-[var(--color-accent-contrast)] shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent-primary)] px-4 text-sm font-bold text-[var(--color-accent-contrast)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting
                   ? 'Please wait...'
@@ -750,6 +677,7 @@ export function AuthPage() {
 
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() =>
                   switchMode(mode === 'login' ? 'signup' : 'login')
                 }

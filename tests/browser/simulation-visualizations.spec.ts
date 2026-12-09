@@ -44,12 +44,11 @@ test('segmentation custom segments update the descriptor table and memory map', 
   const segmentRow = page.getByRole('row').filter({ hasText: 'Browser Segment' });
   await expect(segmentRow).toBeVisible();
   await expect(page.getByText('Browser Segment', { exact: true }).last()).toBeVisible();
-  const physicalMap = await page.getByRole('img', { name: /Physical memory map/ }).evaluate((map) => ({
-    firstBlockBasis: getComputedStyle(map.children[0]).flexBasis,
-    overflow: getComputedStyle(map).overflow,
-  }));
-  expect(Number.parseFloat(physicalMap.firstBlockBasis)).toBeCloseTo(3.125, 2);
-  expect(physicalMap.overflow).not.toBe('hidden');
+  const physicalMap = page.getByRole('img', { name: /Physical memory map/ });
+  await expect.poll(() => physicalMap.evaluate((map) =>
+    Number.parseFloat(getComputedStyle(map.children[0]).flexBasis)
+  )).toBeCloseTo(3.125, 2);
+  expect(await physicalMap.evaluate((map) => getComputedStyle(map).overflow)).not.toBe('hidden');
 
   const address = page.getByLabel('Logical Address <Segment, Offset>:');
   await address.fill('(5, 10)');
@@ -67,21 +66,21 @@ test('virtual memory page fault updates page table, frames, swap, and EAT explan
 
   await page.getByRole('button', { name: 'WRITE', exact: true }).click();
   await address.fill('0x0000');
-  await page.getByRole('button', { name: 'Access' }).click();
+  await page.getByRole('button', { name: 'Access', exact: true }).click();
   await address.fill('0x1000');
-  await page.getByRole('button', { name: 'Access' }).click();
+  await page.getByRole('button', { name: 'Access', exact: true }).click();
 
   await page.getByRole('button', { name: 'READ' }).click();
   for (const reference of ['0x2000', '0x3000', '0x4000']) {
     await address.fill(reference);
-    await page.getByRole('button', { name: 'Access' }).click();
+    await page.getByRole('button', { name: 'Access', exact: true }).click();
   }
 
   await expect(page.getByText('Writeback Page #0')).toBeVisible();
   await address.fill('0x5000');
-  await page.getByRole('button', { name: 'Access' }).click();
+  await page.getByRole('button', { name: 'Access', exact: true }).click();
   await expect(page.getByText('Writeback Page #1')).toBeVisible();
-  await page.getByRole('button', { name: 'Access' }).click();
+  await page.getByRole('button', { name: 'Access', exact: true }).click();
 
   const pageFourRow = page.getByRole('row').filter({ hasText: 'Page #4' });
   await expect(pageFourRow).toContainText('1 (RAM)');
@@ -191,4 +190,18 @@ test('FIFO and LRU matrices reflect the same stepped reference stream', async ({
     await expect(cells.nth(1).locator('span').nth(1)).toHaveText(String(expected.faults));
     await expect(cells.nth(1).locator('span').nth(2)).toHaveText(`${expected.faultRatio}%`);
   }
+});
+
+test('the dashboard reports captured operations and the replacement lab shows the Optimal lower bound', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explore labs as a guest' }).click();
+  await expect(page.getByText('No operations have been recorded.', { exact: false })).toBeVisible();
+
+  const navigation = page.getByRole('navigation', { name: 'Main Navigation' });
+  await navigation.getByRole('button', { name: /^Page Replacement/ }).click();
+  await expect(page.getByText(/Optimal on all 20 references: 9 faults/)).toBeVisible();
+  await page.getByRole('button', { name: 'Step Forward' }).click();
+
+  await navigation.getByRole('button', { name: 'Studio Overview' }).click();
+  await expect(page.getByRole('region', { name: 'Current session' }).getByText(/1 processed/)).toBeVisible();
 });

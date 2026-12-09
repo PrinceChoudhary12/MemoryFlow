@@ -11,7 +11,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { passwordHelp } from '../lib/authConfig';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export const ProfilePage: React.FC = () => {
   const {
